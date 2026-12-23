@@ -128,9 +128,10 @@ public class Rozpadacz implements Listener {
             // Ochrona przed kolejnym Rozpadaczem przez 45 sekund
             protectionCooldowns.put(targetUUID, now + 45_000L);
 
-            // Zabranie dokładnie 8 serc (16 punktów zdrowia)
+            // Zabranie 30% maksymalnego zdrowia
             double currentHealth = target.getHealth();
-            double newHealth = Math.max(0.0, currentHealth - 16.0);
+            double damage = target.getMaxHealth() * 0.30;
+            double newHealth = Math.max(0.0, currentHealth - damage);
 
             target.setHealth(newHealth);
 
@@ -148,11 +149,11 @@ public class Rozpadacz implements Listener {
                                     NamedTextColor.GRAY
                             ))
                             .append(Component.text(
-                                    "8 serc",
+                                    "30% życia",
                                     NamedTextColor.YELLOW
                             ))
                             .append(Component.text(
-                                    " życia!",
+                                    "!",
                                     NamedTextColor.GRAY
                             ))
             );
