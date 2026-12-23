@@ -42,7 +42,7 @@ public class Main extends JavaPlugin {
         );
 
         // UPIORNE TRAMPY
-        upiorneTrampy = new UpiorneTrampy(this);
+        upiorneTrampy = new UpiorneTrampy(this, itemCooldownManager);
 
         getServer().getPluginManager().registerEvents(
                 upiorneTrampy,
