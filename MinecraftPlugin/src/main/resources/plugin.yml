@@ -97,6 +97,10 @@ commands:
     description: Nadaje Złodzieja Zabawy
     usage: /zlodziejzabawy
     permission: pykmcitems.zlodziejzabawy
+  trampy:
+    description: Nadaje Upiorne Trampy
+    usage: /trampy
+    permission: pykmcitems.trampy
 
 permissions:
   pykmcitems.koniczyna:
@@ -152,4 +156,7 @@ permissions:
     default: op
   pykmcitems.zlodziejzabawy:
     description: Pozwala nadawać Złodzieja Zabawy
+    default: op
+  pykmcitems.trampy:
+    description: Pozwala nadawać Upiorne Trampy
     default: op
