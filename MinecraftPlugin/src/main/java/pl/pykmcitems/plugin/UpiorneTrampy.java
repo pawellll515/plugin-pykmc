@@ -24,17 +24,20 @@ import java.util.UUID;
 public class UpiorneTrampy implements Listener {
 
     private final NamespacedKey trampyKey;
+    private final ItemCooldownManager cooldownManager;
 
     private final Map<UUID, Boolean> jumpPressed = new HashMap<>();
     private final Map<UUID, Boolean> jumped = new HashMap<>();
     private final Map<UUID, Boolean> airborne = new HashMap<>();
     private final Map<UUID, Boolean> usedDoubleJump = new HashMap<>();
-    private final Map<UUID, Long> cooldowns = new HashMap<>();
 
     private static final long COOLDOWN = 15_000L;
+    private static final String COOLDOWN_ID = "trampy";
+    private static final String DISPLAY_NAME = "&d&lUpiorne Trampy";
 
-    public UpiorneTrampy(Main plugin) {
+    public UpiorneTrampy(Main plugin, ItemCooldownManager cooldownManager) {
         this.trampyKey = new NamespacedKey(plugin, "upiorne_trampy");
+        this.cooldownManager = cooldownManager;
     }
 
     public ItemStack createItem() {
@@ -99,7 +102,6 @@ public class UpiorneTrampy implements Listener {
 
         jumpPressed.put(uuid, pressed);
 
-        // Reagujemy tylko na nowe naciśnięcie spacji.
         if (!pressed || wasPressed) {
             return;
         }
@@ -108,24 +110,19 @@ public class UpiorneTrampy implements Listener {
             return;
         }
 
-        // Gracz musi wcześniej wykonać zwykły skok.
         if (!jumped.getOrDefault(uuid, false)) {
             return;
         }
 
-        // Double jump tylko raz przed lądowaniem.
         if (usedDoubleJump.getOrDefault(uuid, false)) {
             return;
         }
 
-        long now = System.currentTimeMillis();
-        long cooldownEnd = cooldowns.getOrDefault(uuid, 0L);
-
-        if (now < cooldownEnd) {
+        // Sprawdzenie cooldownu przez wspólny manager.
+        if (cooldownManager.isOnCooldown(player, COOLDOWN_ID)) {
             return;
         }
 
-        // Wybicie do przodu i w górę.
         Vector direction = player.getLocation().getDirection();
         direction.setY(0);
 
@@ -138,7 +135,14 @@ public class UpiorneTrampy implements Listener {
 
         player.setVelocity(direction);
 
-        cooldowns.put(uuid, now + COOLDOWN);
+        // Zapis cooldownu i wyświetlenie go na scoreboardzie.
+        cooldownManager.setCooldown(
+                player,
+                COOLDOWN_ID,
+                DISPLAY_NAME,
+                COOLDOWN
+        );
+
         usedDoubleJump.put(uuid, true);
     }
 
@@ -159,7 +163,6 @@ public class UpiorneTrampy implements Listener {
             return;
         }
 
-        // Reset po wylądowaniu.
         if (airborne.getOrDefault(uuid, false)) {
             airborne.put(uuid, false);
             jumped.remove(uuid);
@@ -176,7 +179,6 @@ public class UpiorneTrampy implements Listener {
         airborne.remove(uuid);
         usedDoubleJump.remove(uuid);
 
-        // Cooldown nie jest zapisywany po wyjściu z serwera.
-        cooldowns.remove(uuid);
+        // Cooldown obsługuje ItemCooldownManager.
     }
 }
