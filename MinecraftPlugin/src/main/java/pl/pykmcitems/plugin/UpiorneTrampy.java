@@ -1,12 +1,14 @@
+
 package pl.pykmcitems.plugin;
 
-import io.papermc.paper.event.player.PlayerInputEvent;
+import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerInputEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
@@ -15,6 +17,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -39,7 +42,7 @@ public class UpiorneTrampy implements Listener {
         ItemMeta meta = item.getItemMeta();
 
         meta.setDisplayName("§dUpiorne Trampy");
-        meta.setLore(java.util.List.of(
+        meta.setLore(List.of(
                 "",
                 "§eGdy założone §7umożliwiają §adouble jump",
                 "§7Cooldown: §e15s"
@@ -49,6 +52,7 @@ public class UpiorneTrampy implements Listener {
         meta.addEnchant(Enchantment.UNBREAKING, 4, true);
 
         meta.setCustomModelData(3);
+
         meta.getPersistentDataContainer().set(
                 trampyKey,
                 PersistentDataType.BYTE,
@@ -76,6 +80,16 @@ public class UpiorneTrampy implements Listener {
     }
 
     @EventHandler
+    public void onJump(PlayerJumpEvent event) {
+        Player player = event.getPlayer();
+        UUID uuid = player.getUniqueId();
+
+        if (hasTrampy(player)) {
+            jumped.put(uuid, true);
+        }
+    }
+
+    @EventHandler
     public void onPlayerInput(PlayerInputEvent event) {
         Player player = event.getPlayer();
         UUID uuid = player.getUniqueId();
@@ -94,18 +108,12 @@ public class UpiorneTrampy implements Listener {
             return;
         }
 
-        // Pierwszy skok musi rozpocząć się na ziemi.
-        if (player.isOnGround()) {
-            jumped.put(uuid, true);
-            return;
-        }
-
         // Gracz musi wcześniej wykonać zwykły skok.
         if (!jumped.getOrDefault(uuid, false)) {
             return;
         }
 
-        // Double jump może być wykonany tylko raz przed lądowaniem.
+        // Double jump tylko raz przed lądowaniem.
         if (usedDoubleJump.getOrDefault(uuid, false)) {
             return;
         }
@@ -151,7 +159,7 @@ public class UpiorneTrampy implements Listener {
             return;
         }
 
-        // Resetujemy możliwość skoku dopiero po wylądowaniu.
+        // Reset po wylądowaniu.
         if (airborne.getOrDefault(uuid, false)) {
             airborne.put(uuid, false);
             jumped.remove(uuid);
@@ -168,6 +176,7 @@ public class UpiorneTrampy implements Listener {
         airborne.remove(uuid);
         usedDoubleJump.remove(uuid);
 
-        // Cooldown pozostaje w pamięci pluginu do końca jego działania.
+        // Cooldown nie jest zapisywany po wyjściu z serwera.
+        cooldowns.remove(uuid);
     }
 }
