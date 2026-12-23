@@ -260,6 +260,7 @@ public class ItemCooldownManager implements Listener {
             case "berlo" -> "&x&E&A&0&0&0&0Berło Drakuli";
             case "luk_wiedzmy" -> "&dŁuk Wiedźmy";
             case "zlodziej_zabawy" -> "&aZłodziej Zabawy";
+            case "trampy" -> "&d&lUpiorne Trampy";
             default -> "&f" + itemId;
         };
     }
