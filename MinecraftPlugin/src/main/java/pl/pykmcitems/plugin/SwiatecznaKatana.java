@@ -249,8 +249,6 @@ public class SwiatecznaKatana implements Listener {
                 true
         );
 
-        // Trafienie w górną powierzchnię bloku:
-        // próbujemy przenieść gracza na środek górnej powierzchni.
         if (rayTrace != null
                 && rayTrace.getHitBlock() != null
                 && rayTrace.getHitBlockFace() == BlockFace.UP) {
@@ -281,13 +279,6 @@ public class SwiatecznaKatana implements Listener {
             }
         }
 
-        /*
-         * Trafienie w bok/spód (albo brak poprawnego miejsca na górze):
-         * teleportujemy poziomo, zachowując aktualne Y gracza.
-         *
-         * Przesuwanie całego hitboxa w dół powodowało kolizję z podłożem,
-         * szczególnie gdy celownik był kilka pikseli pod górną krawędzią bloku.
-         */
         Vector horizontalDirection = new Vector(
                 normalizedDirection.getX(),
                 0.0,
@@ -304,7 +295,6 @@ public class SwiatecznaKatana implements Listener {
             Vector toHit = rayTrace.getHitPosition().clone()
                     .subtract(eyeLocation.toVector());
 
-            // Odległość pozioma do punktu trafienia.
             maxDistance = Math.max(
                     0.0,
                     Math.min(
@@ -315,8 +305,6 @@ public class SwiatecznaKatana implements Listener {
             );
         }
 
-        // Cofamy się od punktu trafienia, aż cały hitbox będzie bezpieczny.
-        // Wysokość gracza pozostaje niezmieniona.
         double step = 0.025;
 
         for (double distance = maxDistance;
@@ -388,7 +376,8 @@ public class SwiatecznaKatana implements Listener {
     }
 
     // Śnieżne particles, zamrażanie i obrażenia graczy na trasie.
-    private void showTeleportTrail(
+    @EventHandler
+    public void showTeleportTrail(
             World world,
             Location start,
             Vector direction,
@@ -418,11 +407,12 @@ public class SwiatecznaKatana implements Listener {
                     0.01
             );
 
+            // Zasięg wykrywania zwiększony do 2 bloków na boki.
             for (Entity entity : world.getNearbyEntities(
                     point,
-                    0.8,
+                    2.0,
                     1.0,
-                    0.8
+                    2.0
             )) {
 
                 if (!(entity instanceof Player target)) {
@@ -508,7 +498,6 @@ public class SwiatecznaKatana implements Listener {
                 1.2f
         );
 
-        // Dodatkowe 8% w ramach tego samego uderzenia.
         event.setDamage(originalDamage + sweepDamage);
 
         sweepProcessing.add(attackerUUID);
