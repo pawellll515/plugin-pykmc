@@ -1,3 +1,4 @@
+
 package pl.pykmcitems.plugin;
 
 import org.bukkit.Material;
@@ -23,6 +24,8 @@ public class Main extends JavaPlugin {
     private PowiekszonyEnderChest powiekszonyEnderChest;
     private TalizmanySmierc talizmanySmierc;
 
+    private UpiorneTrampy upiorneTrampy;
+
     @Override
     public void onEnable() {
 
@@ -35,6 +38,14 @@ public class Main extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(
                 itemCooldownManager,
+                this
+        );
+
+        // UPIORNE TRAMPY
+        upiorneTrampy = new UpiorneTrampy(this);
+
+        getServer().getPluginManager().registerEvents(
+                upiorneTrampy,
                 this
         );
 
@@ -312,6 +323,29 @@ public class Main extends JavaPlugin {
 
         if (!(sender instanceof Player player)) {
             sender.sendMessage("Ta komenda jest dostepna tylko dla graczy!");
+            return true;
+        }
+
+        // UPIORNE TRAMPY
+        if (command.getName().equalsIgnoreCase("trampy")) {
+
+            if (!player.hasPermission("pykmcitems.trampy")) {
+                player.sendMessage("§cNie masz uprawnien do tej komendy!");
+                return true;
+            }
+
+            ItemStack trampy = upiorneTrampy.createItem();
+
+            var pozostale = player.getInventory().addItem(trampy);
+
+            for (ItemStack item : pozostale.values()) {
+                player.getWorld().dropItemNaturally(
+                        player.getLocation(),
+                        item
+                );
+            }
+
+            player.sendMessage("§aOtrzymales §dUpiorne Trampy§a!");
             return true;
         }
 
